@@ -1,3 +1,5 @@
+### [中文版 (Chinese)](https://github.com/topling/mytopling/wiki/Distributed-Compaction-In-MyTopling)
+
 # Using Distributed Compaction in MyTopling
 
 ## 1. Distributed Compaction

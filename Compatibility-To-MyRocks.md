@@ -1,3 +1,5 @@
+### [中文版 (Chinese)](https://github.com/topling/mytopling/wiki/Compatibility-To-MyRocks)
+
 # Compatibility with MyRocks
 1. MyTopling is almost fully compatible with MyRocks, and, for compatibility, the engine name of MyTopling is still called rocksdb, and the variable name of the database is still `rocksdb-xxxx`.
 1. MyTopling adds several variables with sensible defaults

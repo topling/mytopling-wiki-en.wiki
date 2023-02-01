@@ -1,3 +1,5 @@
+### [中文版 (Chinese)](https://github.com/topling/mytopling/wiki/Shared-Everything-With-Gluster)
+
 This document demonstrates the use of Gluster to create a three-copy mirrored volume and create a MyTopling shared nothing environment on this volume.  
 This chapter can be used as a supplement to [Private Deployment](./Home).
 

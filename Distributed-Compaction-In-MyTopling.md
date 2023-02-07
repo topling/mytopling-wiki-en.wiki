@@ -1,4 +1,4 @@
-### [中文版 (Chinese)](https://github.com/topling/mytopling/wiki/Distributed-Compaction-In-MyTopling)
+> [中文版 (Chinese)](https://github.com/topling/mytopling/wiki/Distributed-Compaction-In-MyTopling)
 
 # Using Distributed Compaction in MyTopling
 
@@ -70,4 +70,4 @@ Therefore, as a cloud-native DB service, we allow multiple users and multiple DB
 
 For private deployment clusters with a certain scale (dozens of nodes can show considerable benefits), whether it is the traditional MySQL master-slave solution based on local NVMe or the new master-slave solution based on shared storage, shared storage can be directly applied. Distributed Compact:
 
-![image](https://user-images.githubusercontent.com/1574991/210158695-03e3419d-6832-40ce-a736-67a824b7ab16.png)
+![image](https://user-images.githubusercontent.com/54310035/217221215-c23775ae-9277-4405-bce7-c18f61ecf9c0.png)

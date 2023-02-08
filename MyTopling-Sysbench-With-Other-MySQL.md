@@ -1,4 +1,4 @@
-### [中文版 (Chinese)](https://github.com/topling/mytopling/wiki/Distributed-Compaction-In-MyTopling)
+> [中文版 (Chinese)](https://github.com/topling/mytopling/wiki/Distributed-Compaction-In-MyTopling)
 
 MyTopling is MySQL based on [ToplingDB](https://github.com/topling/toplingdb), forked from MyRocks, and ToplingDB is forked from RocksDB, compatible with the RocksDB interface, so that MyTopling can reuse most of the results of MyRocks.
 
@@ -44,8 +44,6 @@ For MySQL/MyTopling/PolarDB, MRR (Multi-Range Read) will be used when retrieving
 For select_random_ranges, if it does not retrieve rows from a table (secondary_ranges=0), it will hit the Covering Index, and the test result is dozens of times higher than when retrieving rows from a table.
 
 ### 1.4. Network Bandwidth
-对于回表查询，返回字符串列的内容，需要消耗很大的网络带宽，例如对 wikipedia 数据，单条数据平均长度 2.8K，很容易就会把网络带宽打满。我们在测试中就遇到了这个问题：在 select_random_points 测试中，MyTopling 远远超出了网络基础带宽，突发带宽持续一会儿，就被云平台限速了。
-所以，我们需要修改 sysbench 的 select 语句，既让它访问字符串列引发回表，但又避免消耗巨大的网络带宽，将以下语句：
 For queries that retrieves rows from a table, returning the contents of string columns consumes a lot of network bandwidth. For example, for wikipedia data, the average length of a single piece of data is 2.8K, which can easily fill up the network bandwidth. We encountered this problem in the test: in the select_random_points test, MyTopling far exceeded the basic network bandwidth, and the burst bandwidth lasted for a while, and was limited by the cloud platform. Therefore, we need to modify the select statement of sysbench, let it access the string column and trigger retrieving rows from a table, but avoid consuming huge network bandwidth, change the following statement
 ```mysql
 SELECT id, k, c, pad FROM sbtest1 WHERE k IN (...)
@@ -112,7 +110,7 @@ uncompacted | Space occupied after prepare and before compact
 ------------|-----------------------------------
 compacted | space occupied after compact amd before write
 
-![image](https://user-images.githubusercontent.com/1574991/210159906-79d77f3c-51ff-4937-bb82-0ec509968ce4.png)
+![image](https://user-images.githubusercontent.com/54310035/217449966-939b8ae4-9dd2-452e-9e7e-204a51c6519e.png)
 
 **Note 1**: The space occupied after the write test is not shown in the figure, because the write speed of each DB is different, but the test time is the same, resulting in a different amount of written data, and the total space occupied is not comparable.  
 **Note 2**: PolarDB and the original version of MySQL (InnoDB) do not have Compact (optimize table is not recommended in practice), and the figure shows that uncompacted and compacted have the same size.
@@ -173,14 +171,14 @@ SELECT count(*), sum(length(c)) FROM sbtest1 WHERE id IN
 (SELECT * FROM (SELECT id FROM sbtest1 WHERE k BETWEEN ? AND ? [OR ...] LIMIT 100) as t)
 ```
 This statement is relatively complicated, but it is still very simple to disassemble. It is to select some ids in multiple ranges through the secondary index k, and then use these ids to return to retrieve rows from a table. This query will also use MRR.
-![image](https://user-images.githubusercontent.com/1574991/210160120-901e087f-30ad-4860-8cfa-329212e70533.png)
+![image](https://user-images.githubusercontent.com/54310035/217452316-fceece2c-fc76-4148-98d7-9ee5925a7135.png)
 
 The overall indicator results are similar to select_random_points=100 for similar reasons.
 
 ##### (5). select_random_ranges does not retrieve rows from a table
 The query statement is: `SELECT count(k) FROM sbtest1 WHERE k BETWEEN ? AND ? OR [ ... ]`  
-The select_random_ranges of the original sysbench only supports this statement. This query will use the Covering Index instead of returning to the table, so it will all be operated in memory, reflecting the performance of the CPU and the optimization of the code. PolarDB has obvious advantages in this test, and it is faster than MyTopling. few.
-![image](https://user-images.githubusercontent.com/1574991/210160126-92629ec7-7618-4895-8fcc-de0e6785df7f.png)
+The select_random_ranges of the original sysbench only supports this statement. This query will use the Covering Index instead of returning to the table, so it will all be operated in memory, reflecting the performance of the CPU and the optimization of the code. PolarDB has obvious advantages in this test, and it is faster than MyTopling.
+![image](https://user-images.githubusercontent.com/54310035/217452997-090b9ab7-69ed-438c-8a5a-6da50c10f0f8.png)
 
 The performance of after write MyTopling drops significantly because MyTopling writes the fastest and writes the most data. The negative impact of LSM read amplification is fully reflected.
 
@@ -223,12 +221,14 @@ For MyTopling NAS and MyTopling SSD, the difference in the create index stage is
 It can be seen from this figure that even in the case of poor compression ratio, the Topling retrievable memory compression algorithm still maintains high read (decompression) performance, so it seems that the configuration item acceptCompressionRatio does not seem to matter (set to 1.0).
 
 ##### (4). select_random_ranges retrieves 100 rows from a table
-![image](https://user-images.githubusercontent.com/1574991/210160227-e2f2e552-166f-47c2-887a-992f2177881d.png)
+![image](https://user-images.githubusercontent.com/54310035/217453959-254ac3c7-a8c4-41fe-af54-5741abf11c03.png)
+
 
 The trend of this chart is very similar to the above picture, because it is the same query back to the table.
 
 ##### (5). select_random_ranges does not retrieve rows from a table
-![image](https://user-images.githubusercontent.com/1574991/210160231-840bde35-1d89-4023-9c86-14ba70c7495c.png)
+![image](https://user-images.githubusercontent.com/54310035/217454210-7d46be2d-9dfa-4a40-8496-47f74ffc82fd.png)
+
 
 In this test without returning to the table, PolarDB has a greater advantage than MyTopling compared to the real data of wikipedia.
 

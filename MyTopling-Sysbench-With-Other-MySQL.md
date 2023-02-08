@@ -70,7 +70,7 @@ The original MySQL version installed using yum: 8.0.26. Key configuration items:
 key configuration  | MyTopling | MyRocks | PolarDB | Original MySQL
 -----------|-----------|---------|---------|-----------
 release form  | compile by self  | compile by self | cloud DB service | yum install
-MySQL 版本 | 8.0.28 |8.0.28 | 8.0.1.1.29.1 | 8.0.26
+MySQL version | 8.0.28 |8.0.28 | 8.0.1.1.29.1 | 8.0.26
 binlog	   | off    | off | off | off
 flush_log_at_trx_commit	| 2 | 2 | 1 | 2
 block cache size <br/>buffer_pool_size | NA | 24G | 24G | 24G
@@ -110,7 +110,7 @@ uncompacted | Space occupied after prepare and before compact
 ------------|-----------------------------------
 compacted | space occupied after compact amd before write
 
-![image](https://user-images.githubusercontent.com/54310035/217449966-939b8ae4-9dd2-452e-9e7e-204a51c6519e.png)
+![image](https://user-images.githubusercontent.com/54310035/217455811-a3079a15-1c44-4495-b6a5-daf7d3d3d270.png)
 
 **Note 1**: The space occupied after the write test is not shown in the figure, because the write speed of each DB is different, but the test time is the same, resulting in a different amount of written data, and the total space occupied is not comparable.  
 **Note 2**: PolarDB and the original version of MySQL (InnoDB) do not have Compact (optimize table is not recommended in practice), and the figure shows that uncompacted and compacted have the same size.

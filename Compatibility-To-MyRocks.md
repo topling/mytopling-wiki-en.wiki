@@ -1,9 +1,9 @@
-### [中文版 (Chinese)](https://github.com/topling/mytopling/wiki/Compatibility-To-MyRocks)
+> [中文版 (Chinese)](https://github.com/topling/mytopling/wiki/Compatibility-To-MyRocks)
 
 # Compatibility with MyRocks
 1. MyTopling is almost fully compatible with MyRocks, and, for compatibility, the engine name of MyTopling is still called rocksdb, and the variable name of the database is still `rocksdb-xxxx`.
-1. MyTopling adds several variables with sensible defaults
-1. For performance and stability, we disabled some MyRocks features
+1. MyTopling adds several variables with sensible defaults.
+1. We disabled some MyRocks features for performance and stability.
 
 ## New MySQL variables added to MyTopling
 variable name | variable type | default value | explanation
@@ -16,7 +16,7 @@ rocksdb_reuse_iter|bool|false|Reuse Iterator objects in the same MySQL connectio
 variable name | variable type | default value | explanation
 ------|-------|-----|-------
 TOPLING_SIDEPLUGIN_CONF|string|null|This variable must be set, specifying the ToplingDB json/yaml configuration file path
-ALWAYS_LOCK_BY_GET|bool|false|For internal debugging only, users should not set this variable
+ALWAYS_LOCK_BY_GET|bool|false|For internal debugging only, users should not set it
 BULK_LOAD_DEL_TMP|bool|true|Whether to delete the temporary DB directory generated during the bulk load process, for debugging and viewing the log
 TOPLINGDB_CACHE_SST_FILE_ITER|bool|false|This is the ToplingDB engine variable, specifying whether to cache the SST Iterator in the DB Iterator, generally used in conjunction with rocksdb_reuse_iter
 SidePluginRepo_DebugLevel|int|0|for debugging only

@@ -1,10 +1,10 @@
-### [中文版 (Chinese)](https://github.com/topling/mytopling/wiki/NFS-Quick-Start)
+> [中文版 (Chinese)](https://github.com/topling/mytopling/wiki/NFS-Quick-Start)
 
 # NFS Quick Start
 
 ## 1. Introduction to NFS
 
-NFS has a long history. The earliest version was released in 1984. After decades of development, NFS has long been mature and stable, widely available, and has built-in support on various Unix/Linux. For example, NFS on Linux is a kernel direct Supported file systems, BSD's support for NFS is better than Linux.
+NFS has a long history. The earliest version was released in 1984. After decades of development, NFS has long been mature and stable, widely available, and has built-in support on various Unix/Linux. For example, NFS on Linux is a kernel direct supported file systems, BSD's support for NFS is better than Linux.
 
 NFS is provided in the form of NAS (Network Attached Storage) in many systems. On the public cloud, each cloud vendor has corresponding NAS products, and NFS is one of the basic components in K8s.
 
@@ -47,4 +47,4 @@ sudo mkdir /mnt/mynfs # Create this directory to mount NFS
 sudo mount -t nfs -o rw,noatime,async nfs-server-ip:/disk1 /mnt/mynfs
 ```
 
-Now, you can access the `/disk1` directory on the NFS Server through `/mnt/mynfs` on the Client machine
+Now, you can access the `/disk1` directory on the NFS Server through `/mnt/mynfs` on the client machine.

@@ -1,6 +1,6 @@
-### [中文版 (Chinese)](https://github.com/topling/mytopling/wiki/Shared-Everything-With-Gluster)
+> [中文版 (Chinese)](https://github.com/topling/mytopling/wiki/Shared-Everything-With-Gluster)
 
-This document demonstrates the use of Gluster to create a three-copy mirrored volume and create a MyTopling shared nothing environment on this volume.  
+This document demonstrates the use of Gluster to create a three-copy mirrored volume and create a MyTopling-shared-nothing environment on this volume.  
 This chapter can be used as a supplement to [Private Deployment](./Home).
 
 # 1. Runtime environment
@@ -63,9 +63,9 @@ sudo yum install centos-release-gluster9 -y
 # centos-release-gluster referenced an obsolete source and therefore needs to be replaced
 sudo sed -i "s|mirrorlist=|#mirrorlist=|g" /etc/yum.repos.d/CentOS-*
 sudo sed -i 's|#baseurl=http://mirror.centos.org/$contentdir|baseurl=http://vault.centos.org/centos|g' /etc/yum.repos.d/CentOS-*
-# 安装 Gluster-fuse
+# install Gluster-fuse
 sudo yum install glusterfs-fuse -y
-# 挂载共享存储
+# mount shared storage
 sudo mkdir /mnt/mynfs -p
 sudo mount -t glusterfs mytopling-instance-1.mytopling.in:/mytopling-volume /mnt/mynfs
 ```
@@ -75,7 +75,7 @@ At this point, the operating environment is equivalent to the shared storage ope
 
 See Section 2 of [Private Deployment](./Home) to [clone the code on the compiler host and compile it](Home#2-clone-the-code-on-the-compiler-machine-and-compile). To mount the shared storage on the compilation machine, you can use the commands in the previous section [Install and configure Gluster on the dcompact host](#23-install-gluster-on-the-dcompact-host-and-configure). After execution, MyTopling should be installed under `/mnt/mynfs/opt`.
 
-Note, **do not execute** the **instructions after the second section** in the [Private Deployment](./Home) in the process of executing this article, otherwise the master-slave deployment may fail!
+Note, **do not execute the instructions after the second section** in the [Private Deployment](./Home) when executing the process of this article, otherwise the master-slave deployment may fail!
 
 # 4. Configure the runtime environment
 Execute separately on **all four hosts** to install dependencies and create database users:
@@ -129,9 +129,9 @@ After successful startup, create a synchronization user.
 /mnt/mynfs/opt/bin/mysql -e "GRANT SELECT, REPLICATION SLAVE, REPLICATION CLIENT ON *.* TO'sync'@'%'"
 /mnt/mynfs/opt/bin/mysql -e "flush privileges"
 ```
-## 4.3 Initialize slave node and start:
-Note that during the process of initializing the slave node, do not perform DDL operations on the master library, otherwise the master-slave creation may fail.  
-Initialize the first slave node and start:
+## 4.3 Initialize slave and start:
+Note that during the process of initializing the slave, do not perform DDL operations on the master, otherwise the master-slave creation may fail.  
+Initialize the first slave and start:
 ```bash
 sudo mkdir /mnt/mynfs/{datadir,infolog}/mytopling-instance-2 -p
 sudo cp /mnt/mynfs/datadir/mytopling-instance-1/* /mnt/mynfs/datadir/mytopling-instance-2/ -r
@@ -140,12 +140,12 @@ sudo chown mysql:mysql -R /mnt/mynfs/{datadir,infolog}/mytopling-instance-2
 sudo sed -i "/^server-uuid/cserver-uuid=`uuidgen`" /mnt/mynfs/datadir/mytopling-instance-2/auto.cnf
 sudo /mnt/mynfs/opt/mytopling-scripts/cluster/start-mytopling-instance-2.sh
 ```
-After starting the slave node, set up the master-slave:
+After starting the slave, set up the master-slave:
 ```bash
 /mnt/mynfs/opt/bin/mysql -e "change master to MASTER_HOST='mytopling-instance-1.mytopling.in',MASTER_USER='sync',MASTER_PASSWORD='sync',MASTER_AUTO_POSITION=1"
 /mnt/mynfs/opt/bin/mysql -e "start slave"
 ```
-So far, the first slave node (mytopling-instance-2) has been set up, and you can use `/mnt/mynfs/opt/bin/mysql -e "show slave status\G"` to view the running status of the slave node.
+So far, the first slave (mytopling-instance-2) has been set up, and you can use `/mnt/mynfs/opt/bin/mysql -e "show slave status\G"` to view the running status of the slave.
 
 Now initialize the second slave (mytopling-instance-3):
 ```bash
@@ -156,9 +156,9 @@ sudo chown mysql:mysql -R /mnt/mynfs/{datadir,infolog}/mytopling-instance-3
 sudo sed -i "/^server-uuid/cserver-uuid=`uuidgen`" /mnt/mynfs/datadir/mytopling-instance-3/auto.cnf
 sudo /mnt/mynfs/opt/mytopling-scripts/cluster/start-mytopling-instance-3.sh
 ```
-After starting the slave node, set up the master-slave:
+After starting the slave, set up the master-slave:
 ```bash
 /mnt/mynfs/opt/bin/mysql -e "change master to MASTER_HOST='mytopling-instance-1.mytopling.in',MASTER_USER='sync',MASTER_PASSWORD='sync',MASTER_AUTO_POSITION=1"
 /mnt/mynfs/opt/bin/mysql -e "start slave"
 ```
-So far, the second slave node (mytopling-instance-3) is set up.
+So far, the second slave (mytopling-instance-3) is set up.

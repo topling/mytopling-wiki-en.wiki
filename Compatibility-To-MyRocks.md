@@ -21,6 +21,20 @@ BULK_LOAD_DEL_TMP|bool|true|Whether to delete the temporary DB directory generat
 TOPLINGDB_CACHE_SST_FILE_ITER|bool|false|This is the ToplingDB engine variable, specifying whether to cache the SST Iterator in the DB Iterator, generally used in conjunction with rocksdb_reuse_iter
 SidePluginRepo_DebugLevel|int|0|for debugging only
 
+## Environment variable TOPLING_IO_PROVIDER
+MRR in MyTopling uses MultiGet in ToplingDB, whose bottom layer uses asynchronous IO. There are many ways to implement this asynchronous IO. The default is uring, and the options ​​are:
+
+<table>
+<tr><th>sync</th><td>directly use pread/pwrite</td></tr>
+<tr><th>posix</th><td>posix aio</td></tr>
+<tr><th>aio</th><td>linux native aio</td></tr>
+<tr><th>uring</th><td>io uring</td></tr>
+</table>
+
+If the environment variable is not defined and the kernel is very old, the default value will become `posix`. If the environment variable is defined as uring in a very old kernel, we will respect the user's choice and consider that io uring has been backported to that old kernel.
+
+`posix` aio is implemented through the thread pool in glibc, so we have another optional environment variable `TOPLING_IO_POSIX_THREADS` to specify the number of threads, and the default value in glib is 20.
+
 ## MyRocks features disabled by MyTopling
 1. Custom CFs specified by the user via COMMENT are ignored, but do not affect the semantics of the SQL statement
    * [Column Families on Partitioned Tables](https://github.com/facebook/mysql-5.6/wiki/Column-Families-on-Partitioned-Tables)

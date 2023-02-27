@@ -11,6 +11,7 @@ variable name | variable type | default value | explanation
 rocksdb_async_queue_depth|int|32|In [MRR](https://dev.mysql.com/doc/refman/8.0/en/mrr-optimization.html), the queue depth of asynchronous IO. Setting to 0 disables asynchronous IO. MRR is implemented through DB::MultiGet
 rocksdb_enable_auto_sort_sst|bool|true|This option is only valid if a TableFactory named `auto_sort` is defined in mytopling's json configuration
 rocksdb_reuse_iter|bool|false|Reuse Iterator objects in the same MySQL connection, but long-lived idle connections will cause memory leaks, so the default value is false
+rocksdb_bulk_load_subcompactions|int|7| bulk load & create index subcompactions
 
 ## MyTopling environment variable
 variable name | variable type | default value | explanation

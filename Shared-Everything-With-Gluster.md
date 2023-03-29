@@ -32,7 +32,7 @@ Execute on each of the three hosts (mytopling-instance\[1-3\]) to install the Gl
 sudo yum install centos-release-gluster9 -y
 # centos-release-gluster referenced an obsolete source and therefore needs to be replaced
 sudo sed -i "s|mirrorlist=|#mirrorlist=|g" /etc/yum.repos.d/CentOS-*
-sed -i 's|#baseurl=http://mirror.centos.org/$contentdir|baseurl=http://vault.centos.org/centos|g' /etc/yum.repos.d/CentOS-*
+sudo sed -i 's|#baseurl=http://mirror.centos.org/$contentdir|baseurl=http://vault.centos.org/centos|g' /etc/yum.repos.d/CentOS-*
 # install Gluster
 sudo yum install glusterfs-server glusterfs-fuse -y
 # start gluster process
@@ -125,9 +125,9 @@ su mysql -s /mnt/mynfs/opt/mytopling-scripts/cluster/start-mytopling-instance-1.
 After successful startup, create a synchronization user.
 ```bash
 # Here use sync to use low-complexity passwords, please modify it yourself in the production environment
-/mnt/mynfs/opt/bin/mysql -e "CREATE USER IF NOT EXISTS'sync'@'%'IDENTIFIED BY'sync';"
-/mnt/mynfs/opt/bin/mysql -e "GRANT SELECT, REPLICATION SLAVE, REPLICATION CLIENT ON *.* TO'sync'@'%'"
-/mnt/mynfs/opt/bin/mysql -e "flush privileges"
+/mnt/mynfs/opt/bin/mysql -u root -e "CREATE USER IF NOT EXISTS'sync'@'%'IDENTIFIED BY'sync';"
+/mnt/mynfs/opt/bin/mysql -u root -e "GRANT SELECT, REPLICATION SLAVE, REPLICATION CLIENT ON *.* TO'sync'@'%'"
+/mnt/mynfs/opt/bin/mysql -u root -e "flush privileges"
 ```
 ## 4.3 Initialize slave and start:
 Note that during the process of initializing the slave, do not perform DDL operations on the master, otherwise the master-slave creation may fail.  

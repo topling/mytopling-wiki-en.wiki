@@ -8,14 +8,14 @@ NFS has a long history. The earliest version was released in 1984. After decades
 
 NFS is provided in the form of NAS (Network Attached Storage) in many systems. On the public cloud, each cloud vendor has corresponding NAS products, and NFS is one of the basic components in K8s.
 
-This article leads you to configure and enable NFS on Linux (CentOS) in the shortest and fastest way. For more in-depth topics about NFS, you can refer to more professional materials and documents.
+This article leads you to configure and enable NFS on Linux (RHEL series) in the shortest and fastest way. For more in-depth topics about NFS, you can refer to more professional materials and documents.
 
 ## 2. Configure and start NFS Server
 
 First install the necessary packages (most likely already installed on your system):
 
 ```bash
-sudo yum -y install nfs-utils libnfsidmap
+sudo yum -y install nfs-utils
 ```
 
 Suppose you want to open `/disk1` to other machines through NFS. First, edit `/etc/exports` and add a line in it:
@@ -24,13 +24,28 @@ Suppose you want to open `/disk1` to other machines through NFS. First, edit `/e
 /disk1 *(rw,async,no_root_squash,fsid=1)
 ```
 
-Generally fsid is optional, but if the directory to be opened is /dev/shm, fsid must be specified.
+Generally fsid is optional, but if the directory to be opened is /dev/shm, fsid must be specified. It is recommended to explicitly specify fsid, which helps to reduce `stale file handle` errors of NFS clients.
 
-This simplest configuration allows you to quickly build an NFS, ignoring related topics such as security, and you can refer to more professional materials and documents if necessary.
+Next, increase the number of NFS server threads to improve performance:
+
+For Centos 7/8, find the `/etc/nfs.conf` file to modify the thread number of thread:
+
+```ini
+# This line may be commented out, the two should be modified together
+[nfsd]
+# It is recommended to modify it to 32 or more
+threads=64
+```
+
+For some releases, there is no `/etc/nfs.conf` but `/etc/sysconfig/nfs`, you can modify the `/etc/sysconfig/nfs` file, and modify the value of `RPCNFSDCOUNT` to be 32 or more.
+
+Next, start the service:
 
 ```bash
-systemctl start nfs-server
+sudo systemctl enable --now nfs-server
 ```
+
+This simplest configuration allows you to quickly build an NFS, ignoring related topics such as security, and you can refer to more professional materials and documents if necessary.
 
 ## 3. Mount and access NFS on the client machine
 
@@ -38,6 +53,14 @@ First install the necessary packages (most likely already installed on your syst
 
 ```bash
 sudo yum -y install nfs-utils
+```
+
+Increase the number of client connections:
+
+```bash
+sudo echo "options sunrpc tcp_slot_table_entries=128" >> /etc/modprobe.d/sunrpc.conf
+sudo echo "options sunrpc tcp_max_slot_table_entries=128" >>  /etc/modprobe.d/sunrpc.conf
+sudo sysctl -w sunrpc.tcp_slot_table_entries=128
 ```
 
 Mount NFS:
